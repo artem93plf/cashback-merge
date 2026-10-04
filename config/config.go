@@ -28,7 +28,7 @@ type Reward struct {
 	Level    int    `json:"level"`
 }
 
-// parseRat парсит строку в формате с десятичными знаками
+// ParseRat парсит строку в формате с десятичными знаками
 func ParseRat(s string) (*big.Rat, error) {
 	r := new(big.Rat)
 	if _, ok := r.SetString(s); !ok {
@@ -37,7 +37,7 @@ func ParseRat(s string) (*big.Rat, error) {
 	return r, nil
 }
 
-// parseCashback парсит строку в формате целого числа
+// ParseCashback парсит строку в формате целого числа
 func ParseCashback(s string) (int, error) {
 	cashback, err := strconv.Atoi(s)
 	if err != nil {
