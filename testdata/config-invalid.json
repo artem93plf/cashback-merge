@@ -1,0 +1,25 @@
+{
+    "movesLimit": 10,
+    "spawnRules": [
+        {
+            "cashback": "1",
+            "probability": "aa"
+        },
+        {
+            "cashback": "2",
+            "probability": "0.5"
+        }
+    ],
+    "maxRewardCashback": "2",
+    "maxRewardAllowedRate": "0.5",
+    "rewards": [
+        {
+            "cashback": "1",
+            "level": 1
+        },
+        {
+            "cashback": "2",
+            "level": 2
+        }
+    ]
+}
