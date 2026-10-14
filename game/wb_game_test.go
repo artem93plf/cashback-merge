@@ -1,12 +1,11 @@
 package game
 
 import (
+	"cashbackmerge/config"
 	"math/big"
 	"math/rand"
 	"reflect"
 	"testing"
-
-	"cashbackmerge/config"
 )
 
 func testLine(values [4]int) Line {
