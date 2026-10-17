@@ -24,3 +24,38 @@ func (g *GameState) Finished() bool {
 func (g *GameState) Field() Field {
 	return g.field
 }
+
+// MaxCashback возвращает максимальное значение плитки на поле.
+func (g *GameState) MaxCashback() int {
+	maximum := 0
+	for _, row := range g.field {
+		for _, tile := range row {
+			if tile != nil && tile.cashback > maximum {
+				maximum = tile.cashback
+			}
+		}
+	}
+	return maximum
+}
+
+// AvailableMoves возвращает допустимые ходы в стабильном порядке.
+// Проверка не изменяет состояние игры и генератора случайности.
+func (g *GameState) AvailableMoves() []Move {
+	if g.finished {
+		return nil
+	}
+	var result []Move
+	candidates := []struct {
+		direction Move
+		preview   func() (Field, int)
+	}{
+		{UP, g.moveUp}, {DOWN, g.moveDown}, {LEFT, g.moveLeft}, {RIGHT, g.moveRight},
+	}
+	for _, candidate := range candidates {
+		field, _ := candidate.preview()
+		if !fieldsEqual(g.field, field) {
+			result = append(result, candidate.direction)
+		}
+	}
+	return result
+}

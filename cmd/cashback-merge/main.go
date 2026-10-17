@@ -1,4 +1,8 @@
-// Package main implements the Cashback Merge CLI application.
+// Package main запускает игру с консольного ввода-вывода.
 package main
 
-func main() {}
+import "os"
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}

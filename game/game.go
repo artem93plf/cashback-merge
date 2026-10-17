@@ -21,8 +21,9 @@ type Field [4][4]*Tile
 type Line [4]*Tile
 
 type spawnOption struct {
-	cashback   int
-	upperBound *big.Rat
+	cashback     int
+	upperBound   *big.Rat
+	integerUpper *big.Int
 }
 
 // GameState описывает состояние игры
@@ -89,25 +90,32 @@ func parseSpawnRules(rules []config.SpawnRule) ([]spawnOption, error) {
 		return nil, fmt.Errorf("spawn probabilities must sum to one")
 	}
 
+	denominator := big.NewInt(1)
+	for _, option := range options {
+		d := option.upperBound.Denom()
+		gcd := new(big.Int).GCD(nil, nil, denominator, d)
+		denominator.Mul(new(big.Int).Quo(denominator, gcd), d)
+	}
+	for i := range options {
+		bound := options[i].upperBound
+		options[i].integerUpper = new(big.Int).Mul(bound.Num(), new(big.Int).Quo(denominator, bound.Denom()))
+	}
 	return options, nil
 }
 
 // randomCashback выбирает кэшбэк по подготовленным вероятностным интервалам.
 func (g *GameState) randomCashback(options []spawnOption) int {
-	const randomBits = 63
+	value := new(big.Int).Rand(g.random, options[len(options)-1].integerUpper)
+	return cashbackAt(options, value)
+}
 
-	randomValue := new(big.Rat).SetFrac(
-		big.NewInt(g.random.Int63()),
-		new(big.Int).Lsh(big.NewInt(1), randomBits),
-	)
-
+func cashbackAt(options []spawnOption, value *big.Int) int {
 	for _, option := range options {
-		if randomValue.Cmp(option.upperBound) < 0 {
+		if value.Cmp(option.integerUpper) < 0 {
 			return option.cashback
 		}
 	}
-
-	return options[len(options)-1].cashback
+	panic("spawn sample outside probability intervals")
 }
 
 // добавляет 2 начальных плитки на поле
@@ -328,20 +336,5 @@ func (g *GameState) spawnTile(field *Field, rules []config.SpawnRule) error {
 
 // hasValidMoves проверяет, остался ли хотя бы один возможный ход
 func (g *GameState) hasValidMoves() bool {
-	moves := []func() (Field, int){
-		g.moveUp,
-		g.moveDown,
-		g.moveLeft,
-		g.moveRight,
-	}
-
-	for _, move := range moves {
-		newField, _ := move()
-
-		if !fieldsEqual(g.field, newField) {
-			return true
-		}
-	}
-
-	return false
+	return len(g.AvailableMoves()) > 0
 }
