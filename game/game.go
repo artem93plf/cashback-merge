@@ -34,6 +34,9 @@ type SpawnRules struct {
 
 // PrepareSpawnRules проверяет правила и вычисляет точные интервалы один раз.
 func PrepareSpawnRules(rules []config.SpawnRule) (*SpawnRules, error) {
+	if err := config.ValidateSpawnRules(rules); err != nil {
+		return nil, err
+	}
 	options, err := parseSpawnRules(rules)
 	if err != nil {
 		return nil, err

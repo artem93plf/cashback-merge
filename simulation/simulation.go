@@ -64,10 +64,6 @@ func Run(cfg *config.Config, opts Options) (Result, error) {
 		return Result{}, err
 	}
 	maximum := table.MaxRewardCashback()
-	maxReward, err := table.Resolve(maximum)
-	if err != nil {
-		return Result{}, err
-	}
 	allowed, err := config.ParseRat(cfg.MaxRewardAllowedRate)
 	if err != nil {
 		return Result{}, err
@@ -101,7 +97,7 @@ func Run(cfg *config.Config, opts Options) (Result, error) {
 		result.RewardDistribution[item.Level]++
 		totalScore.Add(totalScore, big.NewInt(int64(state.Score())))
 		result.MaxScore = max(result.MaxScore, state.Score())
-		if item.Level == maxReward.Level {
+		if maxTile >= maximum {
 			result.MaxRewardPlayers++
 		}
 	}

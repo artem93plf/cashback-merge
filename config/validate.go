@@ -22,8 +22,24 @@ func Validate(config *Config) error {
 		return fmt.Errorf("MaxRewardAllowedRate must be between 0 and 1")
 	}
 
+	if err := ValidateSpawnRules(config.SpawnRules); err != nil {
+		return err
+	}
+	err := validateRewards(config)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// ValidateSpawnRules проверяет правила появления плиток кампании.
+func ValidateSpawnRules(rules []SpawnRule) error {
+	if len(rules) == 0 {
+		return fmt.Errorf("spawn rules must not be empty")
+	}
 	sum := new(big.Rat)
-	for _, rule := range config.SpawnRules {
+	for _, rule := range rules {
 		probability, err := ParseRat(rule.Probability)
 		if err != nil {
 			return fmt.Errorf("invalid probability: %w", err)
@@ -38,17 +54,12 @@ func Validate(config *Config) error {
 	if sum.Cmp(big.NewRat(1, 1)) != 0 {
 		return fmt.Errorf("probabilities must sum up to 1")
 	}
-	for _, rule := range config.SpawnRules {
+	for _, rule := range rules {
 		_, err := parseTileCashback(rule.Cashback)
 		if err != nil {
 			return fmt.Errorf("invalid cashback: %w", err)
 		}
 	}
-	err := validateRewards(config)
-	if err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -71,6 +82,7 @@ func validateRewards(cfg *Config) error {
 		return fmt.Errorf("invalid maxRewardCashback: %w", err)
 	}
 	rewards := make(map[int]bool)
+	levels := make(map[int]int)
 	for _, reward := range cfg.Rewards {
 		cashback, err := parseTileCashback(reward.Cashback)
 		if err != nil {
@@ -86,6 +98,7 @@ func validateRewards(cfg *Config) error {
 			return fmt.Errorf("cashback %d is already used", cashback)
 		}
 		rewards[cashback] = true
+		levels[cashback] = reward.Level
 	}
 	for cashback := 1; ; cashback *= 2 {
 		if !rewards[cashback] {
@@ -93,6 +106,11 @@ func validateRewards(cfg *Config) error {
 		}
 		if cashback == maxCashback {
 			break
+		}
+	}
+	for cashback, level := range levels {
+		if cashback < maxCashback && level == levels[maxCashback] {
+			return fmt.Errorf("maximum reward level must not be used below maxRewardCashback")
 		}
 	}
 	return nil
