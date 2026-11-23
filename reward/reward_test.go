@@ -8,7 +8,7 @@ import (
 )
 
 func TestResolve(t *testing.T) {
-	cfg := &config.Config{MovesLimit: 1, SpawnRules: []config.SpawnRule{{Cashback: "1", Probability: "1"}}, MaxRewardCashback: "32", MaxRewardAllowedRate: "0.2"}
+	cfg := &config.Config{MovesLimit: 1, SpawnRules: []config.SpawnRule{{Cashback: "1", Probability: "0.5"}, {Cashback: "1", Probability: "0.5"}}, MaxRewardCashback: "32", MaxRewardAllowedRate: "0.2"}
 	for value, level := 1, 1; value <= 32; value, level = value*2, level+1 {
 		cfg.Rewards = append(cfg.Rewards, config.Reward{Cashback: strconv.Itoa(value), Level: level})
 	}

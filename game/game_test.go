@@ -47,6 +47,13 @@ func TestNewGameState(t *testing.T) {
 	if c != 2 {
 		t.Errorf("NewGameState() got = %v, want %v", c, 2)
 	}
+	repeated, err := game.NewGameState(10, 123, rules)
+	if err != nil {
+		t.Fatalf("NewGameState() error = %v", err)
+	}
+	if got.String() != repeated.String() {
+		t.Errorf("same rules and seed produced different fields:\n%s\nand:\n%s", got.String(), repeated.String())
+	}
 }
 
 func TestGameStateString(t *testing.T) {

@@ -32,6 +32,11 @@ func New(cfg *config.Config) (*Table, error) {
 	return table, nil
 }
 
+// MaxRewardCashback возвращает подготовленный порог максимальной награды.
+func (t *Table) MaxRewardCashback() int {
+	return t.maximum
+}
+
 // Resolve возвращает награду; плитки выше порога получают максимальную награду.
 func (t *Table) Resolve(maxCashback int) (config.Reward, error) {
 	if maxCashback <= 0 {

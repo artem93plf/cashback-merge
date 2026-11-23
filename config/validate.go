@@ -28,8 +28,8 @@ func Validate(config *Config) error {
 		if err != nil {
 			return fmt.Errorf("invalid probability: %w", err)
 		}
-		if probability.Sign() < 0 || probability.Cmp(big.NewRat(1, 1)) > 0 {
-			return fmt.Errorf("probability must be between 0 and 1")
+		if probability.Sign() <= 0 || probability.Cmp(big.NewRat(1, 1)) >= 0 {
+			return fmt.Errorf("probability must be greater than 0 and less than 1")
 		}
 
 		sum.Add(sum, probability)

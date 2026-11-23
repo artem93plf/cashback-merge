@@ -48,6 +48,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "load config: %v\n", err)
 		return 1
 	}
+	if err = checkReportPath(*configPath, *output); err != nil {
+		_, _ = fmt.Fprintf(stderr, "output path: %v\n", err)
+		return 1
+	}
 	result, err := simulation.Run(cfg, simulation.Options{Players: *players, Seed: *seed, Strategy: *strategy})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "simulate: %v\n", err)
@@ -61,6 +65,24 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+func checkReportPath(configPath, outputPath string) error {
+	input, err := os.Stat(configPath)
+	if err != nil {
+		return err
+	}
+	output, err := os.Stat(outputPath)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if os.SameFile(input, output) {
+		return fmt.Errorf("config and output must refer to different files")
+	}
+	return nil
 }
 
 func saveReport(path string, result simulation.Result) error {

@@ -26,6 +26,21 @@ type spawnOption struct {
 	integerUpper *big.Int
 }
 
+// SpawnRules хранит подготовленные интервалы появления плиток.
+// Правила можно использовать во всех партиях одной кампании.
+type SpawnRules struct {
+	options []spawnOption
+}
+
+// PrepareSpawnRules проверяет правила и вычисляет точные интервалы один раз.
+func PrepareSpawnRules(rules []config.SpawnRule) (*SpawnRules, error) {
+	options, err := parseSpawnRules(rules)
+	if err != nil {
+		return nil, err
+	}
+	return &SpawnRules{options: options}, nil
+}
+
 // GameState описывает состояние игры
 //
 //nolint:revive // Имя GameState используется для явного обозначения состояния игры.
@@ -40,6 +55,18 @@ type GameState struct {
 
 // NewGameState создает новое состояние игры
 func NewGameState(movesLimit int, seed int64, rules []config.SpawnRule) (*GameState, error) {
+	prepared, err := PrepareSpawnRules(rules)
+	if err != nil {
+		return nil, err
+	}
+	return prepared.NewGameState(movesLimit, seed)
+}
+
+// NewGameState создает игру с подготовленными правилами кампании.
+func (rules *SpawnRules) NewGameState(movesLimit int, seed int64) (*GameState, error) {
+	if rules == nil || len(rules.options) == 0 {
+		return nil, fmt.Errorf("prepared spawn rules must not be empty")
+	}
 	if movesLimit <= 0 {
 		return nil, fmt.Errorf("moves limit must be greater than zero")
 	}
@@ -52,7 +79,7 @@ func NewGameState(movesLimit int, seed int64, rules []config.SpawnRule) (*GameSt
 		finished:   false,
 		random:     rand.New(rand.NewSource(seed)),
 	}
-	if err := gameState.addInitialTiles(rules); err != nil {
+	if err := gameState.addInitialTilesWithOptions(rules.options); err != nil {
 		return nil, err
 	}
 	return gameState, nil
@@ -119,12 +146,7 @@ func cashbackAt(options []spawnOption, value *big.Int) int {
 }
 
 // добавляет 2 начальных плитки на поле
-func (g *GameState) addInitialTiles(rules []config.SpawnRule) error {
-	options, err := parseSpawnRules(rules)
-	if err != nil {
-		return err
-	}
-
+func (g *GameState) addInitialTilesWithOptions(options []spawnOption) error {
 	firstPos := g.random.Intn(16)
 
 	secondPos := g.random.Intn(16)
@@ -310,6 +332,10 @@ func (g *GameState) spawnTile(field *Field, rules []config.SpawnRule) error {
 		return err
 	}
 
+	return g.spawnTileWithOptions(field, options)
+}
+
+func (g *GameState) spawnTileWithOptions(field *Field, options []spawnOption) error {
 	var emptyCells [][2]int
 
 	for row := range 4 {

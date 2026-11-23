@@ -11,7 +11,7 @@ import (
 )
 
 func TestRun(t *testing.T) {
-	cfg := &config.Config{MovesLimit: 1, SpawnRules: []config.SpawnRule{{Cashback: "1", Probability: "1"}}, MaxRewardCashback: "8", MaxRewardAllowedRate: "0", Rewards: []config.Reward{{Cashback: "1", Level: 1}, {Cashback: "2", Level: 2}, {Cashback: "4", Level: 3}, {Cashback: "8", Level: 4}}}
+	cfg := &config.Config{MovesLimit: 1, SpawnRules: []config.SpawnRule{{Cashback: "1", Probability: "0.5"}, {Cashback: "1", Probability: "0.5"}}, MaxRewardCashback: "8", MaxRewardAllowedRate: "0", Rewards: []config.Reward{{Cashback: "1", Level: 1}, {Cashback: "2", Level: 2}, {Cashback: "4", Level: 3}, {Cashback: "8", Level: 4}}}
 	opts := simulation.Options{Players: 100, Seed: 42, Strategy: "random"}
 	first, err := simulation.Run(cfg, opts)
 	if err != nil {

@@ -18,6 +18,14 @@ func Write(w io.Writer, result simulation.Result) error {
 	}
 	var text strings.Builder
 	fmt.Fprintf(&text, "# Cashback Merge — отчет симуляции\n\nИгроков: %d\n\nЛимит ходов: %d\n\nSeed: %d\n\nСтратегия: %s\n\nПорог максимальной награды: %d%%\n", result.Players, result.MovesLimit, result.Seed, result.Strategy, result.MaxRewardCashback)
+	text.WriteString("\n## Правила спавна\n\n| Кэшбэк | Вероятность |\n|---|---:|\n")
+	for _, rule := range result.SpawnRules {
+		fmt.Fprintf(&text, "| %s%% | %s |\n", rule.Cashback, rule.Probability)
+	}
+	text.WriteString("\n## Таблица наград\n\n| Кэшбэк | Уровень |\n|---|---:|\n")
+	for _, reward := range result.Rewards {
+		fmt.Fprintf(&text, "| %s%% | %d |\n", reward.Cashback, reward.Level)
+	}
 	text.WriteString("\n## Максимальные плитки\n\n| Плитка | Игроков |\n|---|---:|\n")
 	for _, tile := range slices.Sorted(maps.Keys(result.MaxTileDistribution)) {
 		fmt.Fprintf(&text, "| %d%% | %d |\n", tile, result.MaxTileDistribution[tile])
