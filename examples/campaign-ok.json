@@ -1,0 +1,17 @@
+{
+  "movesLimit": 30,
+  "spawnRules": [
+    {"cashback": "1", "probability": "0.85"},
+    {"cashback": "2", "probability": "0.15"}
+  ],
+  "maxRewardCashback": "32",
+  "maxRewardAllowedRate": "0.20",
+  "rewards": [
+    {"cashback": "1", "level": 1},
+    {"cashback": "2", "level": 2},
+    {"cashback": "4", "level": 3},
+    {"cashback": "8", "level": 4},
+    {"cashback": "16", "level": 5},
+    {"cashback": "32", "level": 6}
+  ]
+}
